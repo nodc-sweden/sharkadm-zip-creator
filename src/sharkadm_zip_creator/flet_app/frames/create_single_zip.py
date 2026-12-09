@@ -185,8 +185,13 @@ class FrameCreateSingleZip(ft.Container):
             self.button_open_result.update()
             path = data["path"]
             data_holder = get_polars_data_holder(self.main_app.nodc_conf, path)
+
             wflow = workflow.get_dv_workflow_for_data_type(
-                self.main_app.nodc_conf, data_holder.data_type_internal
+                self.main_app.nodc_conf,
+                data_holder.data_type_internal,
+                data_holder.data_format
+                if "dps" in data_holder.data_format.lower()
+                else None,
             )
             wflow.set_data_sources(path)
             self._set_workflow(wflow)
@@ -254,8 +259,9 @@ class FrameCreateSingleZip(ft.Container):
 
     def save_export_options(self):
         data = {
-            "post_workflow_exports":
-                self.post_export_options_component.workflow_export_options,
+            "post_workflow_exports": (
+                self.post_export_options_component.workflow_export_options
+            ),
         }
         user_saves.add_settings(**data)
 
